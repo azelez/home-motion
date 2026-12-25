@@ -1,0 +1,5 @@
+# Shared by every board. Chip, flash size and partitions are in boards/<name>/sdkconfig.defaults.
+CONFIG_ESP_WIFI_CSI_ENABLED=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y

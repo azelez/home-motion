@@ -1,0 +1,7 @@
+STOP. This replaces Shelly's software and may be permanent.
+
+  - The device must be FULLY DISCONNECTED FROM MAINS. Its pins can carry mains voltage.
+  - Power it only from a 3.3 V USB-serial adapter (not 5 V).
+  - Run this first, to read its security settings and back up the original software:
+      BOARD=shelly-1-mini-gen3 ./flash.sh check
+  - This firmware has not been tried on a real Shelly yet. Test on the bench, not in a wall.

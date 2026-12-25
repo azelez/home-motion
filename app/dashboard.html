@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home motion</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f4;--card:#fff;--ink:#1d2421;--dim:#5d6863;--line:#d9dedb;--bar:#2a78d6;--good:#18794e;--bad:#c62828}
+@media(prefers-color-scheme:dark){:root{--bg:#141816;--card:#1d2320;--ink:#e8edea;--dim:#9aa69f;--line:#333b37;--bar:#3987e5;--good:#3fb57c;--bad:#ff6b6b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:28px 16px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:32px 0 8px}
+#summary{color:var(--dim);margin:2px 0 20px}
+button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:none;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
+.note{padding:10px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);margin-bottom:16px}
+.note:empty,[hidden]{display:none!important}
+#rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px}
+.room{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}
+.head{display:flex;gap:12px;align-items:center}
+.head input{font:inherit;font-size:18px;font-weight:600;flex:1;min-width:0;border:1px solid transparent;background:none;color:inherit;padding:2px 4px;margin-left:-5px;border-radius:4px}
+.head input:hover{border-color:var(--line)}
+.id{color:var(--dim);font:13px ui-monospace,monospace}
+.light{display:flex;gap:8px;align-items:center;color:var(--dim);font-size:14px;white-space:nowrap}
+.light i{width:12px;height:12px;border-radius:50%;background:var(--bad)}.ok .light i{background:var(--good)}
+.lamp{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px}.lamp span{flex:1}
+button:disabled{opacity:.5;cursor:default}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.label{color:var(--dim);font-size:14px}.value{font-size:34px;font-weight:600;line-height:1.2}
+.hint{color:var(--dim);font-size:14px;margin:0 0 12px}
+.chart{position:relative;outline-offset:4px}
+.bars{display:flex;gap:2px;height:64px;align-items:flex-end;border-bottom:1px solid var(--line)}
+.bars span{flex:1;height:100%;display:flex;align-items:flex-end}
+.bars b{width:100%;background:var(--bar);border-radius:2px 2px 0 0}
+.bars .none{background:repeating-linear-gradient(135deg,var(--line) 0 2px,transparent 2px 6px)}
+.bars span:hover{background-color:color-mix(in srgb,var(--dim) 18%,transparent)}
+.tip{position:absolute;bottom:calc(100% + 6px);transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;padding:3px 8px;border-radius:4px;white-space:nowrap;pointer-events:none}
+.level{margin-top:18px}.level .row{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+.level strong{color:var(--ink);font-weight:600}
+.meter{position:relative;height:8px;border-radius:4px;background:var(--line);margin:8px 0 4px}
+.meter b{display:block;height:100%;border-radius:4px;background:var(--bar);transition:width .3s}
+.meter i{position:absolute;left:50%;top:-4px;width:2px;height:16px;background:var(--ink)}
+.control{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:14px}
+.control label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.control input{accent-color:var(--bar);margin:0}
+.manual{display:flex;gap:10px;flex:1;align-items:center;min-width:200px}.manual [type=range]{flex:1;min-width:80px}
+.manual [type=number]{font:inherit;width:82px;padding:3px 6px;border:1px solid var(--line);border-radius:4px;background:none;color:inherit}
+.axis{display:flex;justify-content:space-between;color:var(--dim);font-size:13px;margin-top:4px}
+details{margin-top:14px;color:var(--dim);font-size:14px}summary{cursor:pointer}details p{margin:8px 0}
+.sched .rule{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink)}
+.sched .rule label{display:flex;gap:3px;align-items:center}
+.sched input[type=time],.sched select{font:inherit;font-size:14px;padding:3px 6px;border:1px solid var(--line);border-radius:4px;background:none;color:inherit}
+.sched .buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#events{list-style:none;padding:0;margin:0;font-size:14px;font-variant-numeric:tabular-nums}
+#events li{display:flex;gap:16px;padding:6px 0;border-bottom:1px solid var(--line)}#events time{color:var(--dim)}
+</style>
+<main>
+<h1>Home motion</h1><p id="summary"></p>
+<div id="alert" class="note" role="status"></div>
+<div id="sim" class="note" hidden>Simulated data. These are not real rooms.</div>
+<div id="rooms"></div>
+<h2>Recent activity</h2><ul id="events"></ul>
+</main>
+<script>
+const $ = id => document.getElementById(id), cards = new Map();
+const HINT = {offline:"The board isn't connected. Check its power and Wi-Fi.",
+  no_signal:"The board is connected but isn't getting usable signal data.",
+  learning:"Learning what this room looks like when it's quiet. Takes about a minute."};
+const LIGHT = {offline:"Not connected", no_signal:"No usable signal", learning:"Learning"};
+let message = "";
+
+function ago(s) {
+  if (s < 60) return `${Math.floor(s)} s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m} min`;
+  return m < 1440 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${Math.floor(m / 1440)} d`;
+}
+const percent = x => x > 0 && x < .01 ? "<1%" : `${Math.round(100 * x)}%`;
+
+async function post(path, body) {
+  message = "";
+  try {
+    const r = await fetch(path, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if (!r.ok) message = (await r.json()).error;
+  } catch { message = "Can't reach the app."; }
+  refresh();
+}
+
+function card(mac) {
+  const el = document.createElement("section");
+  el.innerHTML = `<div class="head"><input aria-label="Room name" maxlength="40"><span class="id" title="Last 4 characters of the board's address"></span><span class="light"><i></i><span></span></span></div>
+    <div class="lamp" hidden><span></span><button></button></div>
+    <div class="stats"><div><div class="label">Occupied, last 30 min</div><div class="value share"></div></div>
+    <div><div class="label">Last movement</div><div class="value last"></div></div></div>
+    <p class="hint"></p>
+    <div class="chart"><div class="bars" role="img"></div><div class="tip" hidden></div></div>
+    <div class="axis"><span>30 min ago</span><span>15 min</span><span>Now</span></div>
+    <div class="level"><div class="row"><span>Signal now <strong class="score"></strong></span><span>Threshold <strong class="threshold"></strong></span></div>
+    <div class="meter" aria-hidden="true"><b></b><i title="Threshold: above this counts as movement"></i></div></div>
+    <div class="control"><label><input type="checkbox" class="auto"> Automatic threshold</label>
+    <div class="manual"><input type="range" min="0.01" max="0.15" step="0.001" aria-label="Threshold"><input type="number" min="0.001" max="1" step="0.001" aria-label="Threshold value"></div></div>
+    <details class="sched" hidden><summary>Light schedule (stored on the board)</summary>
+    <p class="sched-info"></p><div class="rules"></div>
+    <div class="buttons"><button class="add">Add a time</button><button class="save">Save to board</button><button class="reload">Read from board</button></div></details>
+    <details><summary>Board details</summary><p class="meta"></p><button class="restart">Restart board</button></details>`;
+  const q = x => el.querySelector(x), input = q("input"), bars = q(".bars"), tip = q(".tip");
+  input.onchange = () => post("/api/rename", {mac, name: input.value});
+  input.onkeydown = e => { if (e.key === "Enter") input.blur(); };
+  const auto = q(".auto"), range = q("[type=range]"), number = q("[type=number]");
+  const set = value => post("/api/threshold", {mac, value});
+  // Switching to manual starts from the current automatic value.
+  auto.onchange = () => set(auto.checked ? null : Number((el.threshold ?? 0.04).toFixed(3)));
+  range.oninput = () => { number.value = range.value; };
+  range.onchange = () => { set(Number(range.value)); range.blur(); };
+  number.onchange = () => { if (number.value) set(Number(number.value)); };
+  number.onkeydown = e => { if (e.key === "Enter") number.blur(); };
+  q(".restart").onclick = () => post("/api/restart", {mac});
+  q(".lamp button").onclick = () => post("/api/light", {mac, on: !el.lit});
+  const sched = q(".sched");
+  sched.ontoggle = () => { if (sched.open) readBoard(el, mac); };
+  q(".reload").onclick = () => readBoard(el, mac);
+  q(".add").onclick = () => q(".rules").append(ruleRow({days:[1,2,3,4,5], minute:7 * 60, on:true}));
+  q(".save").onclick = () => saveBoard(el, mac);
+  bars.onpointermove = e => {
+    const box = bars.getBoundingClientRect(), n = el.timeline.length;
+    el.hover = Math.min(n - 1, Math.max(0, Math.floor((e.clientX - box.left) / box.width * n)));
+    showTip(el);
+  };
+  bars.onpointerleave = () => { el.hover = null; tip.hidden = true; };
+  $("rooms").append(el);
+  return el;
+}
+
+// Days in the order people read them; the numbers are what the board uses (0 = Sunday).
+const DAYS = [["Mon",1],["Tue",2],["Wed",3],["Thu",4],["Fri",5],["Sat",6],["Sun",0]];
+const pad = n => String(n).padStart(2, "0");
+
+function ruleRow(rule) {
+  const row = document.createElement("div");
+  row.className = "rule";
+  row.innerHTML = DAYS.map(([name, d]) => `<label><input type="checkbox" value="${d}">${name}</label>`).join("") +
+    `<input type="time" aria-label="Time" required><select aria-label="Action"><option value="on">Turn on</option><option value="off">Turn off</option></select><button>Remove</button>`;
+  for (const box of row.querySelectorAll("[type=checkbox]")) box.checked = rule.days.includes(Number(box.value));
+  row.querySelector("[type=time]").value = `${pad(Math.floor(rule.minute / 60))}:${pad(rule.minute % 60)}`;
+  row.querySelector("select").value = rule.on ? "on" : "off";
+  row.querySelector("button").onclick = () => row.remove();
+  return row;
+}
+
+async function readBoard(el, mac) {
+  const info = el.querySelector(".sched-info"), rules = el.querySelector(".rules");
+  info.textContent = "Reading from the board…";
+  rules.replaceChildren();
+  try {
+    const r = await fetch(`/api/device?mac=${encodeURIComponent(mac)}`), d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    rules.replaceChildren(...d.rules.map(ruleRow));
+    const clock = d.clock ? `Board clock: ${new Date(d.clock * 1000).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}.`
+      : "The board's clock isn't set yet, so the schedule can't run until it gets the time from the internet or this app.";
+    info.textContent = `Read from the board at ${new Date().toLocaleTimeString()}. ` +
+      (d.rules.length ? "" : "Nothing scheduled. ") + clock + " Times are in this Mac's time zone.";
+  } catch (e) { info.textContent = `Couldn't read the board: ${e.message || "can't reach the app"}`; }
+}
+
+async function saveBoard(el, mac) {
+  const info = el.querySelector(".sched-info");
+  const rules = [...el.querySelectorAll(".rule")].map(row => ({
+    days: [...row.querySelectorAll("[type=checkbox]:checked")].map(b => Number(b.value)),
+    time: row.querySelector("[type=time]").value,
+    on: row.querySelector("select").value === "on",
+  }));
+  info.textContent = "Saving to the board…";
+  try {
+    const r = await fetch("/api/schedule", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mac, rules})});
+    if (!r.ok) throw new Error((await r.json()).error);
+    await readBoard(el, mac);   // show what the board now holds, not what was sent
+    info.textContent = "Saved. " + info.textContent;
+  } catch (e) { info.textContent = `Not saved: ${e.message || "can't reach the app"}`; }
+}
+
+function showTip(el) {
+  const tip = el.querySelector(".tip"), n = el.timeline.length, i = el.hover, v = el.timeline[i];
+  const when = new Date((el.now - (n - i) * 1800 / n) * 1000).toLocaleTimeString([], {hour:"numeric",minute:"2-digit",second:"2-digit"});
+  tip.textContent = `${when}: ${v === null ? "no data" : percent(v) + " occupied"}`;
+  tip.style.left = `${Math.min(85, Math.max(15, (i + .5) / n * 100))}%`;
+  tip.hidden = false;
+}
+
+function renderRoom(r, now) {
+  if (!cards.has(r.mac)) cards.set(r.mac, card(r.mac));
+  const el = cards.get(r.mac), q = x => el.querySelector(x), input = q("input");
+  const ok = !["offline", "no_signal"].includes(r.status);
+  el.className = "room" + (ok ? " ok" : "");
+  if (document.activeElement !== input) input.value = r.name;
+  q(".id").textContent = r.mac.replaceAll(":", "").slice(-4).toUpperCase();
+  q(".light span").textContent = LIGHT[r.status] || "Working";
+  q(".share").textContent = r.occupied_30min === null ? "–" : percent(r.occupied_30min);
+  q(".last").textContent = r.status === "motion" ? "Now" : r.last_motion_ago === null ? "–" : `${ago(r.last_motion_ago)} ago`;
+  q(".hint").textContent = HINT[r.status] || ""; q(".hint").hidden = !HINT[r.status];
+  const temperature = r.celsius === null ? "" : `, device ${r.celsius} °C`;
+  el.lit = r.light;
+  q(".lamp").hidden = r.light === null || r.status === "offline";
+  q(".lamp span").textContent = !r.light_blocked ? `Light ${r.light ? "on" : "off"}${temperature}`
+    : r.sensor_failed ? "Light kept off: the temperature sensor isn't working"
+    : `Light kept off for safety${temperature}`;
+  q(".lamp button").textContent = r.light ? "Turn off" : "Turn on";
+  q(".lamp button").disabled = r.light_blocked;
+  q(".sched").hidden = r.light === null || r.status === "offline" || r.stores_settings === false;
+  el.timeline = r.timeline; el.now = now;
+  const key = JSON.stringify(r.timeline);
+  if (key !== el.drawn) {
+    el.drawn = key;
+    q(".bars").replaceChildren(...r.timeline.map(v => {
+      const slot = document.createElement("span"), bar = document.createElement("b");
+      if (v === null) slot.className = "none";
+      bar.style.height = `${100 * (v || 0)}%`;
+      slot.append(bar);
+      return slot;
+    }));
+    q(".bars").setAttribute("aria-label", `Occupancy over the last 30 minutes. Overall ${q(".share").textContent}.`);
+  }
+  if (el.hover != null) showTip(el);
+  el.threshold = r.threshold;
+  q(".auto").checked = r.automatic;
+  q(".manual").hidden = r.automatic;
+  const range = q("[type=range]"), number = q("[type=number]");
+  if (!r.automatic && ![range, number].includes(document.activeElement)) {   // don't fight the user's drag
+    range.value = r.threshold;
+    number.value = r.threshold.toFixed(3);
+  }
+  // The threshold sits in the middle of the meter, so full means twice the threshold or more.
+  const live = r.threshold !== null && r.ratio !== null;
+  q(".level").hidden = r.threshold === null;
+  if (r.threshold !== null) q(".threshold").textContent = r.threshold.toFixed(3);
+  q(".score").textContent = live ? (r.ratio * r.threshold).toFixed(3) : "–";
+  q(".meter b").style.width = live ? `${Math.min(100, 50 * r.ratio)}%` : "0";
+  q(".meta").textContent = `Occupied means movement within the last 30 seconds; striped times have no data. ` +
+    (r.quiet ? `Quiet level ${r.quiet.toFixed(3)}; the automatic threshold is 1.6 times that. ` : "") +
+    (r.status === "offline" ? "" : `${r.rate.toFixed(0)} samples/s, ${r.rssi} dBm, channel ${r.channel}. `) + (r.board ? `Board type ${r.board}${r.firmware ? `, firmware ${r.firmware}` : ""}. ` : "") + r.mac;
+  q(".restart").hidden = !r.can_control || r.status === "offline";
+}
+
+function render(s) {
+  const moving = s.rooms.filter(r => r.status === "motion").map(r => r.name);
+  $("summary").textContent = moving.length ? `Movement now in ${moving.join(" and ")}` : "No movement right now";
+  $("alert").textContent = message || (s.rooms.length ? "" : "Waiting for a board. Plug one in after flashing it, and keep this app running.");
+  $("sim").hidden = !s.rooms.some(r => r.simulated);
+  for (const r of s.rooms) renderRoom(r, s.now);
+  $("events").replaceChildren(...s.events.slice(0, 12).map(e => {
+    const li = document.createElement("li"), t = document.createElement("time");
+    t.textContent = new Date(e.time * 1000).toLocaleTimeString();
+    li.append(t, `${e.room}: ${{motion:"movement started", clear:"movement stopped", found:"board found"}[e.kind] || e.kind}`);
+    return li;
+  }));
+  if (!s.events.length) $("events").textContent = "Nothing since the app started.";
+}
+
+async function refresh() {
+  try { render(await (await fetch("/api/state")).json()); }
+  catch {
+    $("summary").textContent = "";
+    $("alert").textContent = "Can't reach the app. The readings below are out of date.";
+    for (const el of cards.values()) { el.classList.remove("ok"); el.querySelector(".light span").textContent = "Unknown"; }
+  }
+}
+(async function loop() { await refresh(); setTimeout(loop, 1000); })();
+</script>
+</html>

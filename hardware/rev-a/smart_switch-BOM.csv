@@ -1,0 +1,22 @@
+Line,Qty,Designator,Manufacturer,Manufacturer Part Number,Description,Value,Package/Footprint,Mount,Side,Populate
+1,2,"C1,C2",Samsung,CL21A106KAQNNNE,10 uF 25 V X5R 0805,10uF,C_0805_2012Metric,SMD,Bottom,Yes
+2,1,C3,Samsung,CL10A105KB8NNNC,1 uF 25 V X5R 0603 (EN delay),1uF,C_0603_1608Metric,SMD,Bottom,Yes
+3,1,C4,Samsung,CL10B104KB8NNNC,100 nF 50 V X7R 0603,100nF,C_0603_1608Metric,SMD,Bottom,Yes
+4,1,C5,Samsung,CL21A226MQQNNNE,22 uF 6.3 V X5R 0805 (WiFi bursts),22uF,C_0805_2012Metric,SMD,Bottom,Yes
+5,1,D1,Diodes Inc,1N4148W-7-F,Flyback diode,1N4148W,D_SOD-123,SMD,Bottom,Yes
+6,1,D2,onsemi,MBR0530T1G,Schottky 0.5 A 30 V (blocks backfeed into PSU),MBR0530,D_SOD-123,SMD,Bottom,Yes
+7,1,D3,Lite-On,LTST-C191KGKT,"LED green 0603 (status, faces room)",Green,LED_0603_1608Metric,SMD,Bottom,Yes
+8,1,F1,Littelfuse,37205000411,Fuse TR5 500 mA time-lag 250 VAC (power-module branch),500mA T,Fuse_Littelfuse_372_D8.50mm,Through-hole,Top,Yes
+9,1,J1,Phoenix Contact,1935174,"Terminal block 3-pos 5.08 mm, 250 V 13.5 A",LOAD / LINE / NEUTRAL,"TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",Through-hole,Top,Yes
+10,1,J2,(DNP),DNP,"Programming pads: 5V, D+, D-, GND, EN, BOOT. Do not populate; use pogo pins. NEVER use with mains connected.",PROG (USB),PinHeader_1x06_P2.54mm_Vertical,Through-hole,Bottom,DNP
+11,1,K1,Omron,G5LE-1 DC5,"Relay SPDT 10 A 250 VAC, 5 VDC coil (UL)",G5LE-1 DC5,Relay_SPDT_Omron-G5LE-1,Through-hole,Top,Yes
+12,1,PS1,Mean Well,IRM-03-5,"AC-DC module 5 V 0.6 A 3 W, 3000 VAC isolation",IRM-03-5,Converter_ACDC_MeanWell_IRM-03-xx_THT,Through-hole,Top,Yes
+13,1,Q1,onsemi,MMBT2222ALT1G,NPN relay driver 600 mA,MMBT2222A,SOT-23,SMD,Bottom,Yes
+14,2,"R1,R8",Yageo,RC0603FR-071KL,Resistor 1k 1% 0603,1k,R_0603_1608Metric,SMD,Bottom,Yes
+15,6,"R2,R3,R4,R5,R6,R7",Yageo,RC0603FR-0710KL,Resistor 10k 1% 0603,10k,R_0603_1608Metric,SMD,Bottom,Yes
+16,1,RV1,Littelfuse,V150LA2P,"MOV 150 VAC 1.2 kA, 7 mm series",150VAC,RV_Disc_D9mm_W5.7mm_P5mm,Through-hole,Top,Yes
+17,1,SW1,C&K,PTS810 SJM 250 SMTR LFS,Tact switch 3.5x4.2 mm,BOOT,SW_SPST_PTS810,SMD,Bottom,Yes
+18,1,SW2,C&K,PTS810 SJM 250 SMTR LFS,Tact switch 3.5x4.2 mm,RESET,SW_SPST_PTS810,SMD,Bottom,Yes
+19,1,SW3,C&K,PTS810 SJM 250 SMTR LFS,"Tact switch, pressed by the rocker (manual on/off)",LIGHT,SW_SPST_PTS810,SMD,Bottom,Yes
+20,1,U1,Espressif,ESP32-C3-MINI-1-N4,"WiFi/BLE module, RISC-V 160 MHz, 4 MB flash, PCB antenna (FCC modular)",ESP32-C3-MINI-1-N4,ESP32-C3-MINI-1,SMD,Bottom,Yes
+21,1,U2,Diodes Inc,AP2112K-3.3TRG1,LDO 3.3 V 600 mA,AP2112K-3.3,SOT-23-5,SMD,Bottom,Yes

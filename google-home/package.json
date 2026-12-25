@@ -1,0 +1,8 @@
+{
+  "name": "home-motion-google-home",
+  "private": true,
+  "type": "module",
+  "description": "Shows Home motion rooms to Google Home as Matter sensors",
+  "scripts": { "start": "node bridge.js" },
+  "dependencies": { "@matter/main": "0.18.2" }
+}

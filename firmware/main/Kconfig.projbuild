@@ -1,0 +1,10 @@
+menu "Home motion"
+    choice LIGHT_SWITCH
+        prompt "Wall switch type"
+        default LIGHT_SWITCH_ROCKER
+        config LIGHT_SWITCH_ROCKER
+            bool "Normal switch: every flip changes the light"
+        config LIGHT_SWITCH_MOMENTARY
+            bool "Push button: every press changes the light"
+    endchoice
+endmenu

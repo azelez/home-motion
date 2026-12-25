@@ -1,0 +1,42 @@
+# Secrets: never commit these
+firmware/main/secrets.h
+firmware/main/ota_key.h
+.env
+.env.*
+*.pem
+*.key
+
+# Recorded data (shows when people are home)
+data/
+data-sim/
+
+# Firmware build output and tools
+build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/
+firmware/dependencies.lock
+*.bin
+*.elf
+*.map
+esp-tools.sparsebundle/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editor, local settings and macOS files
+.vscode/
+.claude/settings.local.json
+.DS_Store
+._*
+*.log
+
+# Private working notes (home network details)
+CLAUDE.md
+
+# Node packages
+node_modules/
+.npm-cache/
